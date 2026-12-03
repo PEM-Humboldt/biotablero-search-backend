@@ -570,7 +570,6 @@ def get_one_raster_areas_total(
     return float(pixel_count * pixel_area_ha)
 
 
-
 def _get_raster_presence(
     raster_path: str,
     polygon: geometries.MultiPolygon,

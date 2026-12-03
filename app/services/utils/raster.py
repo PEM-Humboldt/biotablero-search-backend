@@ -511,8 +511,9 @@ def get_polygon_and_mask_averages(
                     averages[mask_key] = 0.0
                     continue
 
+                #-----------------
                 averages[mask_key] = float(
-                    np.nanmpolygon_inside_rasterean(base_data[combined_mask])
+                    np.nanmean(base_data[combined_mask])
                 )
 
     return averages

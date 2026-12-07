@@ -535,10 +535,11 @@ async def calculate_multiple_indp_coll_values(
         rasters_by_category, polygon
     )
 
+    no_protected = max(polygon_obj.area - covered_area, 0.0)
     return {
         "id": item_id,
         **areas_by_category,
-        "No Protegida": max(polygon_obj.area - covered_area, 0.0),
+        "No Protegida": no_protected,
     }
 
 

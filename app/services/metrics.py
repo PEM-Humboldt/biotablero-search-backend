@@ -538,7 +538,7 @@ async def calculate_multiple_indp_coll_values(
     return {
         "id": item_id,
         **areas_by_category,
-        "No Protegida": polygon_obj.area - covered_area,
+        "No Protegida": max(polygon_obj.area - covered_area, 0.0),
     }
 
 

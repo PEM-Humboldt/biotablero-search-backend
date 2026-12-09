@@ -21,9 +21,6 @@ jobs:
           pip install -r requirements.txt
           pip install pyright
       - name: Black format check
-        uses: psf/black@stable
-        with:
-          options: "--check --verbose"
-          src: "./app"
+        run: black --check --verbose ./app
       - name: Pyright check
         uses: jakebailey/pyright-action@v2

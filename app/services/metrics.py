@@ -531,14 +531,15 @@ async def calculate_multiple_indp_coll_values(
         rasters_by_category[category_key] = raster_url
 
     polygon = geometries.MultiPolygon(**polygon_obj.geometry)
-    areas_by_category, not_protected_area = get_multiple_raster_areas_total(
+    areas_by_category, covered_area = get_multiple_raster_areas_total(
         rasters_by_category, polygon
     )
 
+    no_protected = max(polygon_obj.area - covered_area, 0.0)
     return {
         "id": item_id,
         **areas_by_category,
-        "No Protegida": not_protected_area,
+        "No Protegida": no_protected,
     }
 
 

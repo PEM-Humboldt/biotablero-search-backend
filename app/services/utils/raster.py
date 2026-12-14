@@ -518,58 +518,6 @@ def get_polygon_and_mask_averages(
     return averages
 
 
-def get_one_raster_areas_by_category(
-    raster_path: str,
-    polygon: geometries.MultiPolygon,
-    categories: Dict[int, str],
-) -> Dict[str, float]:
-    """
-    Calculate the area in hectares of raster values within a given polygon,
-    grouped by user-defined categories.
-    """
-    masked_data, window_transform, nodata = _crop_raster_by_polygon(
-        raster_path, polygon
-    )
-    if nodata is not None:
-        masked_data = np.where(masked_data == nodata, 0, masked_data)
-
-    categories[0] = "No Protegida"
-    pixel_area_ha = _get_raster_pixel_area_ha(window_transform, "EPSG:4326")
-    unique_values, counts = np.unique(masked_data, return_counts=True)
-    areas_by_category = {
-        category_key: 0.0 for category_key in categories.values()
-    }
-    for value, pixel_count in zip(unique_values, counts):
-        area_ha = float(pixel_count * pixel_area_ha)
-        cat = categories.get(value)
-
-        if cat is not None:
-            areas_by_category[cat] = areas_by_category[cat] + area_ha
-
-    return areas_by_category
-
-
-def get_one_raster_areas_total(
-    raster_path: str,
-    polygon: geometries.MultiPolygon,
-) -> float:
-    """
-    Calculate the total area in hectares of a raster within a given polygon.
-    """
-    masked_data, window_transform, nodata = _crop_raster_by_polygon(
-        raster_path, polygon
-    )
-
-    valid = masked_data > 0
-    if nodata is not None and not np.isnan(nodata):
-        valid &= masked_data != nodata
-
-    pixel_area_ha = _get_raster_pixel_area_ha(window_transform, "EPSG:4326")
-    pixel_count = np.count_nonzero(valid)
-
-    return float(pixel_count * pixel_area_ha)
-
-
 def _get_raster_presence(
     raster_path: str,
     polygon: geometries.MultiPolygon,
@@ -664,59 +612,6 @@ def get_multiple_raster_areas_total_masked(
         covered |= presence
 
     return areas, float(np.count_nonzero(mask & ~covered) * pixel_area_ha)
-
-
-def get_two_raster_areas_by_category(
-    raster1_path: str,
-    raster2_path: str,
-    polygon: geometries.MultiPolygon,
-    categories: Dict[int, str],
-) -> Dict[str, float]:
-    """
-    Calculate the area in hectares of raster values within a given polygon,
-    grouped by user-defined categories.
-    """
-    data, mask_data, window_transform, polygon_geom = (
-        crop_two_rasters_by_polygon(
-            raster_path=raster1_path,
-            mask_raster_path=raster2_path,
-            polygon=polygon,
-        )
-    )
-
-    polygon_mask = rasterize(
-        [polygon_geom],
-        out_shape=data.shape,
-        transform=window_transform,
-        fill=0,
-        default_value=1,
-        dtype=np.uint8,
-    )
-
-    mask_binary = mask_data > 0
-    combined_mask = (polygon_mask == 1) & mask_binary
-    masked_data = np.where(combined_mask, data, np.nan)
-
-    with rasterio.open(raster1_path) as src:
-        nodata = src.nodata
-
-    if nodata is not None:
-        masked_data = np.where(masked_data == nodata, 0, masked_data)
-
-    categories[0] = "No Protegida"
-    pixel_area_ha = _get_raster_pixel_area_ha(window_transform, "EPSG:4326")
-    unique_values, counts = np.unique(masked_data, return_counts=True)
-    areas_by_category = {
-        category_key: 0.0 for category_key in categories.values()
-    }
-    for value, pixel_count in zip(unique_values, counts):
-        area_ha = float(pixel_count * pixel_area_ha)
-        cat = categories.get(value)
-
-        if cat is not None:
-            areas_by_category[cat] = areas_by_category[cat] + area_ha
-
-    return areas_by_category
 
 
 def get_frequency_histogram(

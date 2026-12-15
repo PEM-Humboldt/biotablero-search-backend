@@ -3,7 +3,6 @@ from geojson_pydantic import geometries
 from fastapi import HTTPException
 
 from app.services.utils.raster import (
-    get_two_raster_areas_by_category,
     get_one_raster_image,
     get_one_raster_areas_by_classes,
     get_one_raster_average,
@@ -12,7 +11,6 @@ from app.services.utils.raster import (
     get_frequency_histogram,
     get_polygon_and_mask_averages,
     get_one_raster_gradient_image,
-    get_one_raster_areas_by_category,
     get_multiple_raster_areas_total,
     get_multiple_raster_areas_total_masked,
 )
@@ -531,14 +529,15 @@ async def calculate_multiple_indp_coll_values(
         rasters_by_category[category_key] = raster_url
 
     polygon = geometries.MultiPolygon(**polygon_obj.geometry)
-    areas_by_category, not_protected_area = get_multiple_raster_areas_total(
+    areas_by_category, covered_area = get_multiple_raster_areas_total(
         rasters_by_category, polygon
     )
 
+    no_protected = max(polygon_obj.area - covered_area, 0.0)
     return {
         "id": item_id,
         **areas_by_category,
-        "No Protegida": not_protected_area,
+        "No Protegida": no_protected,
     }
 
 
@@ -603,103 +602,6 @@ async def calculate_multiple_indp_coll_masked_values(
         **areas_by_category,
         "No Protegida": not_protected_area,
     }
-
-
-async def calculate_cat_single_coll_values(
-    metric: Metric, polygon_obj: Polygon, _group: str | None = None
-) -> Dict[str, str | float]:
-    """
-    calculates the area of each category of a collection within a polygon
-    """
-    primary_collection = next(
-        (mc for mc in metric.collections if mc.is_primary), None
-    )
-
-    if primary_collection is None:
-        raise ServerError(
-            code=500,
-            usr_msg=f"There was an error calculating the metric {metric.name}.",
-            e=Exception("Primary collection not found"),
-        )
-
-    await primary_collection.fetch_related("collection")
-    primary_collection = primary_collection.collection
-
-    _, values, _, _, categories = await fetch_collection_metadata(
-        primary_collection
-    )
-
-    values_by_category = {
-        value: category for value, category in zip(values, categories)
-    }
-    id, raster_url = get_items_asset_url(primary_collection.name)[0]
-
-    polygon = geometries.MultiPolygon(**polygon_obj.geometry)
-    raster_values = get_one_raster_areas_by_category(
-        raster_url, polygon, values_by_category
-    )
-
-    return {"id": id, **raster_values}
-
-
-async def calculate_cat_two_colls_values(
-    metric: Metric, polygon_obj: Polygon, _group: str | None = None
-) -> Dict[str, str | float]:
-    """
-    calculates the area of each category of a collection within a polygon
-    croped by a second collection
-    """
-    primary_collection = next(
-        (mc for mc in metric.collections if mc.is_primary), None
-    )
-
-    if primary_collection is None:
-        raise ServerError(
-            code=500,
-            usr_msg=f"There was an error calculating the metric {metric.name}.",
-            e=Exception("Primary collection not found"),
-        )
-
-    await primary_collection.fetch_related("collection")
-    primary_collection = primary_collection.collection
-
-    secondary_collection = next(
-        (mc for mc in metric.collections if not mc.is_primary), None
-    )
-    if secondary_collection is None:
-        raise ServerError(
-            code=500,
-            usr_msg=f"There was an error calculating the metric {metric.name}.",
-            e=Exception("Secondary collection not found"),
-        )
-
-    await secondary_collection.fetch_related("collection")
-
-    _, values, _, _, categories = await fetch_collection_metadata(
-        primary_collection
-    )
-
-    values_by_category = {
-        value: category for value, category in zip(values, categories)
-    }
-
-    secondary_collection = secondary_collection.collection
-
-    id_pri, raster_pri_url = get_items_asset_url(primary_collection.name)[0]
-    resol_pri = get_item_resolution_by_item_id(primary_collection.name, id_pri)
-
-    index_sec = get_item_index_by_resolution(
-        secondary_collection.name, resol_pri
-    )
-    _, raster_sec_url = get_items_asset_url(secondary_collection.name)[
-        index_sec
-    ]
-    polygon = geometries.MultiPolygon(**polygon_obj.geometry)
-    raster_values = get_two_raster_areas_by_category(
-        raster_pri_url, raster_sec_url, polygon, values_by_category
-    )
-
-    return {"id": id_pri, **raster_values}
 
 
 async def calculate_frequency_selected_coll_values_all_items(
@@ -997,7 +899,6 @@ class OperationFunctions:
             "AREA_TWO-COLLECTIONS": calculate_two_colls_values,
             "AVERAGE_SINGLE-COLLECTION": calculate_ave_coll_values,
             "AVERAGE_MULTIPLE-COLLECTION_ALL-ITEMS": calculate_ave_multiple_colls_values,
-            "AREA_CATEGORIES_TWO-COLLECTIONS": calculate_cat_two_colls_values,
             "AREA_CATEGORIES_SINGLE-COLLECTION_FILTERED": calculate_cat_single_coll_filtered_values,
             "TABLE_PRECALCULATED": calculate_table_precalculated_values,
             "SELECTED-TABLE_PRECALCULATED": calculate_table_precalculated_values,

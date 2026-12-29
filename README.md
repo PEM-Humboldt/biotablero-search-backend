@@ -16,11 +16,6 @@ Required Python version: 3.10+
 
    `pip install -r requirements.txt`
 1. Create a `.env` file based on [env.sample](./env.sample) and update the values of the existing variables.
-1. Run Docker Compose to start project containers:
-
-   ```sh
-   docker compose -f docker-compose-dev.yml up
-   ```
 
 1. Run database migrations:
    ```

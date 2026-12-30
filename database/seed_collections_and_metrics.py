@@ -85,6 +85,7 @@ class CollectionEnum(Enum):
     INDICE_VACIOS_INFORMACION_REPTILES = "IndiceVaciosInformacionReptiles"
     INDICE_VACIOS_INFORMACION_PLANTAS = "IndiceVaciosInformacionPlantas"
     INDICE_VACIOS_INFORMACION_PECES = "IndiceVaciosInformacionPeces"
+    HUELLA_HUMANA_PERSISTENCIA = "HuellaHumanaPersistencia"
 
     def __init__(self, col_name: str, allows_layer: bool = False):
         self.col_name = col_name
@@ -180,6 +181,7 @@ class MetricEnum(Enum):
     PERSISTENCEHF = (
         "persistenceHF",
         OperationEnum.AREA_SINGLE_COLLECTION,
+        CollectionEnum.HUELLA_HUMANA_PERSISTENCIA,
     )
     SCIPERSISTENCEHF = (
         "sciPersistenceHF",

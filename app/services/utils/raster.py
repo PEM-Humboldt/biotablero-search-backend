@@ -108,7 +108,6 @@ def _crop_raster_by_polygon(
             out_shape=out_shape,
             resampling=Resampling.nearest,
             boundless=not polygon_inside_raster,
-            fill_value=0,
         )
         if data is None:
             raise ValueError("Could not read raster data")

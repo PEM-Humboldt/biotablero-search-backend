@@ -16,7 +16,7 @@ Required Python version: 3.10+
 
    `pip install -r requirements.txt`
 1. Create a `.env` file based on [env.sample](./env.sample) and update the values of the existing variables.
-
+1. Make sure the [dependent services](#dependent-services) are running and configured according to your `.env` file.
 1. Run database migrations:
    ```
    aerich upgrade
@@ -25,10 +25,17 @@ Required Python version: 3.10+
     
    Follow the steps in the [Populate database](#populate-database) section to insert required data.
    
- 
-7. Run the the development server
+1. Run the development server
 
    `uvicorn app.main:app --reload`
+
+## Dependent Services
+
+This project relies on the following external services. Ensure they are running and reachable with the configuration defined in `.env` before starting the application or running migrations.
+
+- `PostgreSQL` with `PostGIS`
+- `S3 Bucket` (`LocalStack` for local environments)
+- `Keycloak` (For user management and authentication)
 
 ## Populate database
 
@@ -214,10 +221,6 @@ To simulate a `push` event:
 ```
 act push
 ```
-
-## Deploy
-
-[WIP]
 
 ## Utils
 

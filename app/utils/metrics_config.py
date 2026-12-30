@@ -143,18 +143,18 @@ METRICS_CONFIG: MetricsConfigType = {
         "description": "Average human footprint index",
     },
     "persistenceHF": {
-            "model": persistenceHFResponse,
-            "example": persistenceHFResponse(
-                id="2018-2024",
-                **{"Estable Natural": 1941.67},
-                **{"Estable Baja": 161349.15},
-                **{"Estable Media": 192519.67},
-                **{"Estable Alta": 194312.67},
-                **{"Estable Muy Alta": 194312.67},
-                **{"Dinámica": 194312.67},
-            ),
-            "description": "Categorized human footprint index",
-        },
+        "model": persistenceHFResponse,
+        "example": persistenceHFResponse(
+            id="2018-2024",
+            **{"Estable Natural": 1941.67},
+            **{"Estable Baja": 161349.15},
+            **{"Estable Media": 192519.67},
+            **{"Estable Alta": 194312.67},
+            **{"Estable Muy Alta": 194312.67},
+            **{"Dinámica": 194312.67},
+        ),
+        "description": "Categorized human footprint index",
+    },
     "timelineHF": {
         "model": TimelineHFListResponse,
         "example": TimelineHFListResponse(

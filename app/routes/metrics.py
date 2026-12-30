@@ -33,7 +33,7 @@ router = fastapi.APIRouter(
             "content": {
                 "application/json": {
                     "example": {
-                        "detail": "Unsupported metric. Allowed values: LossPersistence, Coverage, CurrentHF, Paramo, TropicalDryForest, Wetland"
+                        "detail": "Unsupported metric. Allowed values: LossPersistence, Coverage, CurrentHF, persistenceHF, Paramo, TropicalDryForest, Wetland"
                     }
                 }
             },

@@ -48,6 +48,19 @@ class CurrentHFResponse(BaseMetricResult):
     Muy_Alta: float = Field(alias="Muy Alta")
 
 
+class persistenceHFResponse(BaseMetricResult):
+    """
+    Response model for Human Footprint metrics in a given year.
+    """
+
+    Estable_Natural: float = Field(alias="Estable Natural")
+    Estable_Baja: float = Field(alias="Estable Baja")
+    Estable_Media: float = Field(alias="Estable Media")
+    Estable_Alta: float = Field(alias="Estable Alta")
+    Estable_Muy_Alta: float = Field(alias="Estable Muy Alta")
+    Dinamica: float = Field(alias="Dinámica")
+
+
 class AverageSingleResponse(BaseMetricResult):
     """
     Response model the average of a cropped collection in a given year.

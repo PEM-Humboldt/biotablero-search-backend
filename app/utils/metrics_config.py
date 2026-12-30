@@ -6,6 +6,7 @@ from app.routes.schemas.MetricResponse import (
     LossPersistenceListResponse,
     CoverageResponse,
     CurrentHFResponse,
+    persistenceHFResponse,
     AverageSingleResponse,
     AverageListResponse,
     TimelineHFListResponse,
@@ -27,6 +28,7 @@ MetricResponse = Union[
     LossPersistenceListResponse,
     CoverageResponse,
     CurrentHFResponse,
+    persistenceHFResponse,
     AverageSingleResponse,
     AverageListResponse,
     TimelineHFListResponse,
@@ -55,6 +57,7 @@ class MetricsConfigType(TypedDict):
     coverage: MetricConfig
     currentHF: MetricConfig
     currentHF_average: MetricConfig
+    persistenceHF: MetricConfig
     timelineHF: MetricConfig
     paramo: MetricConfig
     tropicalDryForest: MetricConfig
@@ -138,6 +141,19 @@ METRICS_CONFIG: MetricsConfigType = {
             average=12.34,
         ),
         "description": "Average human footprint index",
+    },
+    "persistenceHF": {
+        "model": persistenceHFResponse,
+        "example": persistenceHFResponse(
+            id="2018-2024",
+            **{"Estable Natural": 1941.67},
+            **{"Estable Baja": 161349.15},
+            **{"Estable Media": 192519.67},
+            **{"Estable Alta": 194312.67},
+            **{"Estable Muy Alta": 194312.67},
+            **{"Dinámica": 194312.67},
+        ),
+        "description": "Categorized human footprint index",
     },
     "timelineHF": {
         "model": TimelineHFListResponse,
